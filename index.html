@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>매력컴퍼니 사진 촬영</title>
+<style>
+  :root {
+    --ink: #1A2030; --muted: #667085; --line: rgba(26, 32, 48, .10); --canvas: #FBFCFF;
+    --pink: #E84B8A; --violet: #8A62C7; --blue: #4777D9;
+    --prism: linear-gradient(100deg, var(--pink) 0%, var(--violet) 50%, var(--blue) 100%);
+    --sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { font-family: var(--sans); color: var(--ink); background: var(--canvas); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body::before {
+    content: ""; position: fixed; inset: -20% -40% auto auto; width: 120%; height: 55%; z-index: -1;
+    background: radial-gradient(closest-side, rgba(232, 75, 138, .16), transparent 70%),
+                radial-gradient(closest-side at 70% 60%, rgba(71, 119, 217, .16), transparent 70%);
+    filter: blur(8px); pointer-events: none;
+  }
+  main { max-width: 480px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 24px); }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .top img { height: 26px; width: auto; }
+  .step { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .progress { height: 3px; border-radius: 3px; background: var(--line); margin: 14px 0 26px; position: relative; }
+  .progress i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--prism); transition: width .3s; }
+  section { display: flex; flex-direction: column; flex: 1; }
+  [hidden] { display: none !important; }
+  h1 { font-size: 1.55rem; line-height: 1.32; font-weight: 650; letter-spacing: -.02em; margin: 0 0 8px; }
+  .lead { margin: 0 0 22px; color: var(--muted); font-size: .94rem; line-height: 1.6; }
+  .cta { margin-top: auto; padding-top: 24px; }
+  .btn { display: block; width: 100%; min-height: 54px; border: 0; border-radius: 16px; font: inherit; font-size: 1.02rem; font-weight: 600; color: #fff; background: linear-gradient(100deg, #D6417F, #7A55B8 55%, #3D69C8); cursor: pointer; }
+  .btn:disabled { opacity: .38; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid #C5CAD6; }
+  .btn + .btn { margin-top: 10px; }
+  :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+  .note { text-align: center; color: var(--muted); font-size: .8rem; margin: 10px 0 0; line-height: 1.5; }
+  .msg { min-height: 1.4em; color: #C42F6B; font-size: .88rem; line-height: 1.5; margin: 10px 0 0; }
+  a { color: var(--blue); text-underline-offset: 3px; }
+
+  /* 체크 (실제 checkbox를 프리즘 원으로) */
+  .chk { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; cursor: pointer; }
+  .chk input { appearance: none; -webkit-appearance: none; margin: 0; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #C5CAD6; display: grid; place-items: center; cursor: pointer; }
+  .chk input:checked { border: 0; background: var(--prism); }
+  .chk input:checked::after { content: ""; width: 9px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
+  .consents { list-style: none; margin: 0; padding: 0; }
+  .consents li { padding: 14px 0; border-top: 1px solid var(--line); }
+  .consents li:first-child { border-top: 0; padding-top: 4px; font-weight: 600; }
+  .consents .t { font-size: .95rem; line-height: 1.45; }
+  .consents small, .consents details { display: block; color: var(--muted); font-size: .82rem; line-height: 1.5; margin-top: 3px; }
+  .consents details { margin-left: 38px; }
+  .consents summary { color: var(--blue); cursor: pointer; }
+  .req { color: var(--pink); font-weight: 600; }
+  .opt { color: var(--muted); }
+
+  /* 밑줄 입력 */
+  .fields { display: grid; gap: 22px; margin-top: 4px; }
+  .field label { display: block; font-size: .84rem; color: var(--muted); margin-bottom: 6px; }
+  .field .input { display: flex; align-items: baseline; gap: 6px; padding: 6px 0 9px; border-bottom: 1.5px solid #C5CAD6; }
+  .field .input:focus-within { border-bottom: 2px solid transparent; border-image: var(--prism) 1; }
+  .field input[type=text], .field input[type=email] { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 1.15rem; font-weight: 550; color: var(--ink); padding: 0; }
+  .field .unit { color: var(--muted); font-size: 1rem; }
+  .field .hint { font-size: .8rem; color: var(--muted); margin-top: 7px; line-height: 1.5; }
+  .field .err { font-size: .8rem; color: #C42F6B; margin-top: 4px; min-height: 1em; }
+  .echo { font-weight: 600; word-break: break-all; }
+
+  .ready { margin: 0 0 18px; padding-left: 1.1em; line-height: 1.7; font-size: .94rem; }
+  .warn { font-size: .88rem; color: var(--muted); line-height: 1.6; margin: 0 0 18px; }
+
+  /* 헤어 칩 */
+  .hairbox { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: start; }
+  .hairbox video { width: 120px; aspect-ratio: 3/4; object-fit: cover; border-radius: 14px; background: #E9ECF4; transform: scaleX(-1); }
+  .chips { display: grid; grid-template-columns: 1fr; gap: 8px; word-break: keep-all; border: 0; margin: 0; padding: 0; }
+  .chips label { display: flex; align-items: center; gap: 8px; font-size: .86rem; cursor: pointer; }
+  .chips input { appearance: none; -webkit-appearance: none; margin: 0; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); cursor: pointer; }
+  .chips input:checked { box-shadow: 0 0 0 3px var(--canvas), 0 0 0 5px var(--violet); }
+
+  /* 카메라 */
+  body.dark { background: #0E1120; }
+  body.dark main { color: #fff; }
+  body.dark .step { color: rgba(255,255,255,.72); }
+  body.dark .progress { background: rgba(255,255,255,.16); }
+  .cam { position: fixed; inset: 0; z-index: 0; background: #0E1120; }
+  .cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cam video.mirror { transform: scaleX(-1); }
+  .cam .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(14,17,32,.6) 0%, rgba(14,17,32,0) 22%, rgba(14,17,32,0) 56%, rgba(14,17,32,.88) 80%); }
+  #oval { position: absolute; left: 50%; top: 18%; width: 64vw; max-width: 300px; aspect-ratio: 208 / 276; transform: translateX(-50%); pointer-events: none; }
+  #frame { position: absolute; left: 12%; right: 12%; top: 9%; bottom: 30%; border: 2px dashed rgba(255,255,255,.55); border-radius: 18px; pointer-events: none; }
+  #flash { position: fixed; inset: 0; z-index: 30; display: none; }
+  .camui { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; }
+  .camtitle { text-align: center; font-size: .95rem; font-weight: 600; color: rgba(255,255,255,.9); text-shadow: 0 1px 8px rgba(0,0,0,.6); margin: -10px 0 0; }
+  .camswitch { align-self: center; margin: 10px 0 0; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(18,22,38,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; font: inherit; font-size: .82rem; }
+  .count { position: fixed; inset: 0; display: grid; place-items: center; font-size: 7rem; font-weight: 700; color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,.6); pointer-events: none; z-index: 5; }
+  .guide { margin-top: auto; border-radius: 28px; padding: 22px 20px 20px; background: rgba(18, 22, 38, .62); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid rgba(255, 255, 255, .10); }
+  .guide .say { font-size: 1.45rem; font-weight: 650; letter-spacing: -.02em; margin: 0 0 6px; }
+  .guide .why { margin: 0 0 18px; color: rgba(255, 255, 255, .72); font-size: .88rem; line-height: 1.5; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+  .checks li { text-align: center; font-size: .72rem; color: rgba(255, 255, 255, .5); }
+  .checks li::before { content: ""; display: block; height: 4px; border-radius: 4px; margin-bottom: 7px; background: rgba(255, 255, 255, .18); }
+  .checks li.ok { color: rgba(255, 255, 255, .92); }
+  .checks li.ok::before { background: var(--prism); }
+  .checks li.now { color: #FF9CC2; font-weight: 600; }
+  .checks li.now::before { background: #FF7FB0; }
+  .help { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; font-size: .82rem; color: rgba(255, 255, 255, .7); }
+  .help button { background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 0; }
+  .guide .btn { margin-top: 14px; }
+
+  /* 확인 */
+  .group { padding: 11px 0; border-top: 1px solid var(--line); }
+  .group:first-child { border-top: 0; padding-top: 0; }
+  .group .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .group .head b { font-size: .95rem; font-weight: 600; }
+  .group .head button { background: none; border: 0; padding: 0; font: inherit; font-size: .82rem; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .shots { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+  .shots.six { grid-template-columns: repeat(6, 1fr); }
+  .shot { position: relative; border-radius: 12px; overflow: hidden; background: #E9ECF4; height: 92px; }
+  .shots.six .shot { height: auto; aspect-ratio: 3 / 4; border-radius: 9px; }
+  .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+  .shot .cap { position: absolute; left: 8px; bottom: 7px; font-size: .74rem; font-weight: 600; text-shadow: 0 0 6px rgba(255,255,255,.9); }
+  .shot .state { position: absolute; left: 8px; top: 8px; font-size: .72rem; color: var(--muted); }
+  .shot.ok::after { content: ""; position: absolute; right: 7px; top: 7px; width: 18px; height: 18px; border-radius: 50%; background: var(--prism); }
+  .meta { font-size: .86rem; color: var(--muted); margin: 6px 0 0; line-height: 1.6; }
+  .meta b { color: var(--ink); font-weight: 600; }
+
+  dialog { border: 0; border-radius: 24px; padding: 24px; max-width: 420px; width: calc(100% - 32px); color: var(--ink); }
+  dialog::backdrop { background: rgba(14,17,32,.55); }
+  dialog img { width: 100%; max-height: 40vh; object-fit: contain; border-radius: 14px; background: #ECECE9; }
+  dialog ul { padding-left: 1.1em; line-height: 1.7; font-size: .92rem; }
+  .toast { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 16px); z-index: 40; background: #1A2030; color: #fff; padding: 14px 16px; border-radius: 14px; font-size: .9rem; line-height: 1.5; }
+  .toast[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .checks li.now::before { animation: blink 1.4s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: .35; } }
+  }
+</style>
+</head>
+<body>
+<div class="cam" id="cam" hidden>
+  <video id="cam-video" playsinline muted autoplay></video>
+  <svg id="oval" viewBox="0 0 250 320" aria-hidden="true">
+    <defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#E84B8A"/><stop offset=".5" stop-color="#8A62C7"/><stop offset="1" stop-color="#4777D9"/></linearGradient></defs>
+    <g id="g-oval">
+      <path d="M125 22 A104 138 0 1 1 125 298 A104 138 0 1 1 125 22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-dasharray="6 7"/>
+      <path class="prog" d="M125 22 A104 138 0 1 1 125 298 A104 138 0 1 1 125 22" fill="none" stroke="url(#pg)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+    </g>
+    <g id="g-side" hidden>
+      <path d="M100 298 C100 285 100 270 95 255 C70 256 50 248 46 228 C42 222 44 214 38 208 C44 200 38 195 40 186 L22 178 L40 140 C44 130 46 120 48 100 C52 55 85 22 130 22 C190 22 229 70 226 135 C224 180 205 215 190 240 L188 298" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-dasharray="6 7" stroke-linejoin="round"/>
+      <path d="M150 122 C168 120 172 152 156 164" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>
+      <path class="prog" d="M100 298 C100 285 100 270 95 255 C70 256 50 248 46 228 C42 222 44 214 38 208 C44 200 38 195 40 186 L22 178 L40 140 C44 130 46 120 48 100 C52 55 85 22 130 22 C190 22 229 70 226 135 C224 180 205 215 190 240 L188 298" fill="none" stroke="url(#pg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="0 100"/>
+    </g>
+  </svg>
+  <div id="frame" hidden></div>
+  <div class="shade"></div>
+</div>
+<div id="flash"></div>
+<div class="count" id="countdown" hidden aria-live="assertive"></div>
+
+<main>
+  <header class="top">
+    <img id="logo" src="assets/logo-cb.png" alt="매력컴퍼니">
+    <span class="step" id="step"></span>
+  </header>
+  <div class="progress" aria-hidden="true"><i id="progress" style="width:0"></i></div>
+
+  <section data-screen="order" hidden>
+    <h1>주문번호를 확인할게요</h1>
+    <p class="lead">스마트스토어 주문 상세에 있는 주문번호를 입력해 주세요. 확인되면 촬영을 시작할 수 있어요.</p>
+    <div class="fields">
+      <div class="field">
+        <label for="order-number">스마트스토어 주문번호</label>
+        <div class="input"><input type="text" id="order-number" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"></div>
+        <p class="hint">주문 상세에 보이는 번호를 그대로 입력해 주세요.</p>
+      </div>
+    </div>
+    <p class="msg" id="order-msg" role="alert"></p>
+    <div class="cta"><button class="btn" id="order-go">확인</button></div>
+  </section>
+
+  <section data-screen="consent" hidden>
+    <h1>사진을 받기 전에<br>확인해 주세요</h1>
+    <p class="lead">찍은 사진은 컨설턴트만 봅니다. 회사 컴퓨터로 옮긴 뒤 온라인 보관함에서 바로 지워요.</p>
+    <ul class="consents">
+      <li><label class="chk"><input type="checkbox" id="c-all"><span class="t">아래 내용에 모두 동의해요</span></label></li>
+      <li><label class="chk"><input type="checkbox" data-consent="service" required><span class="t"><span class="req">필수</span> 서비스 이용</span></label>
+        <details><summary>보기</summary>비대면 토탈컨설팅 리포트를 만들기 위해 이 페이지와 회사 운영 도구를 이용하는 데 동의합니다.</details></li>
+      <li><label class="chk"><input type="checkbox" data-consent="photo" required><span class="t"><span class="req">필수</span> 촬영 사진 수집·이용<small>얼굴·전신·조명 사진을 컨설턴트가 진단에 써요</small></span></label>
+        <details><summary>보기</summary>얼굴 정면·측면, 조명 사진 6장, 전신 정면·측면 사진과 촬영 기록(기기·밝기·거리 확인 값)을 퍼스널컬러·얼굴형·체형 진단과 리포트 제작에 이용합니다.</details></li>
+      <li><label class="chk"><input type="checkbox" data-consent="store" required><span class="t"><span class="req">필수</span> 보관 위탁과 삭제<small>Supabase(서울)에 잠시 보관, 30일 안에 삭제</small></span></label>
+        <details><summary>보기</summary>사진은 처리 위탁사 Supabase의 서울 지역 비공개 보관함에 잠시 보관되고, 회사 컴퓨터로 옮긴 즉시 삭제됩니다. 옮기지 못한 사진도 업로드 후 30일이 지나면 자동 삭제됩니다.</details></li>
+      <li><label class="chk"><input type="checkbox" data-consent="improvement"><span class="t"><span class="opt">선택</span> 진단 정확도 개선에 활용<small>동의하지 않아도 리포트는 똑같이 받아요</small></span></label></li>
+    </ul>
+    <div class="cta"><button class="btn" id="consent-go" disabled>동의하고 다음</button>
+      <p class="note">문구는 대표 확정 전 초안이에요.</p></div>
+  </section>
+
+  <section data-screen="profile" hidden>
+    <h1>리포트에 쓸 정보를<br>알려 주세요</h1>
+    <p class="lead">세 가지 모두 있어야 다음으로 넘어가요. 나갔다 와도 입력한 값은 남아 있어요.</p>
+    <div class="fields">
+      <div class="field"><label for="p-nickname">호칭</label>
+        <div class="input"><input type="text" id="p-nickname" maxlength="20" autocomplete="nickname"></div>
+        <p class="hint">리포트에 부를 이름이에요. 실명이 아니어도 괜찮아요.</p><p class="err" data-err="nickname"></p></div>
+      <div class="field"><label for="p-height">키</label>
+        <div class="input"><input type="text" id="p-height" inputmode="decimal" maxlength="5"><span class="unit">cm</span></div>
+        <p class="hint">120~220cm, 소수점 한 자리까지</p><p class="err" data-err="heightCm"></p></div>
+      <div class="field"><label for="p-email">이메일</label>
+        <div class="input"><input type="email" id="p-email" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
+        <p class="hint">완성된 리포트를 이 주소로 보내 드려요.</p><p class="err" data-err="email"></p></div>
+      <label class="chk"><input type="checkbox" id="p-confirm"><span class="t"><span class="echo" id="p-echo"></span> 이 주소가 맞아요</span></label>
+      <p class="err" data-err="emailConfirmed"></p>
+    </div>
+    <p class="msg" id="profile-msg" role="alert"></p>
+    <div class="cta"><button class="btn" id="profile-go">다음</button></div>
+  </section>
+
+  <section data-screen="notice" hidden>
+    <h1>정확한 진단을 위해<br>꼭 지켜 주세요</h1>
+    <p class="lead">화면이 거리·밝기·이마·흔들림을 확인하고, 기준을 통과한 사진만 보내요.</p>
+    <ul class="ready">
+      <li>밝은 실내, 흰 벽 앞에서 찍어 주세요.</li>
+      <li>이마가 보이게 머리를 묶거나 흰 두건을 써 주세요.</li>
+      <li>화면 밝기는 100%로, 자동 밝기·트루톤·눈 보호 모드는 꺼 주세요.</li>
+      <li>혼자 찍기는 어려워요. 휴대폰 삼각대·거치대에 세워 두거나, 다른 사람이 찍어 주면 훨씬 쉬워요.</li>
+      <li>다른 사람이 찍어 줄 때는 촬영 화면의 '앞·뒤 카메라 바꾸기'로 뒤 카메라를 쓰세요. 조명 사진 6장은 화면 빛을 쓰므로 앞 카메라로만 찍어요.</li>
+    </ul>
+    <p class="warn">안내를 따르지 않아 생긴 진단 정확도 저하는 보장하기 어려워요. 기준을 통과하지 못하면 그 자리에서 다시 찍게 돼요.</p>
+    <label class="chk"><input type="checkbox" id="n-ok"><span class="t">안내를 읽었고 준비를 마쳤어요</span></label>
+    <div class="cta"><button class="btn" id="notice-go" disabled>촬영 시작</button></div>
+  </section>
+
+  <section data-screen="hair" hidden>
+    <h1>지금 머리색과 가장<br>비슷한 색을 골라 주세요</h1>
+    <p class="lead">화면 속 내 머리와 나란히 보고 골라 주세요. 사진 측정과 함께 참고해요.</p>
+    <div class="hairbox">
+      <video id="hair-video" playsinline muted autoplay></video>
+      <fieldset class="chips" id="chips"><legend class="sr" hidden>헤어 칩</legend></fieldset>
+    </div>
+    <p class="msg" id="hair-msg" role="alert"></p>
+    <div class="cta"><button class="btn" id="hair-go" disabled>다음</button></div>
+  </section>
+
+  <section data-screen="camera" hidden>
+    <div class="camui">
+      <p class="camtitle" id="cam-title"></p>
+      <button class="camswitch" id="cam-switch" type="button">앞·뒤 카메라 바꾸기</button>
+      <div class="guide">
+        <p class="say" id="say" aria-live="polite">카메라를 여는 중이에요</p>
+        <p class="why" id="why"></p>
+        <ul class="checks" id="checks"></ul>
+        <button class="btn" id="cam-retry" hidden>다시 보내기</button>
+        <div class="help"><span id="cam-count"></span><button id="cam-tips">촬영 요령</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-screen="review" hidden>
+    <h1>사진을 모두 확인해 주세요</h1>
+    <p class="lead">마음에 들지 않는 컷은 다시 찍을 수 있어요.</p>
+    <div id="review-groups"></div>
+    <p class="meta">리포트 받을 이메일 <b id="review-email"></b></p>
+    <p class="msg" id="submit-msg" role="alert"></p>
+    <div class="cta"><button class="btn" id="submit-go" disabled>사진 제출하기</button>
+      <p class="note">제출하면 사진을 더 바꿀 수 없어요.</p></div>
+  </section>
+
+  <section data-screen="done" hidden>
+    <h1>제출을 마쳤어요</h1>
+    <p class="lead">컨설턴트가 사진을 확인하고 리포트를 만들어요. 준비되면 입력하신 이메일로 안내해 드릴게요. 이 창은 닫아도 돼요.</p>
+  </section>
+</main>
+
+<dialog id="tips">
+  <h2 id="tips-title" style="font-size:1.2rem;margin:0 0 12px">촬영 요령</h2>
+  <img id="tips-img" alt="">
+  <ul id="tips-list"></ul>
+  <p id="tips-help" hidden>계속 통과하지 못하면 카카오톡 채널로 물어봐 주세요. <a id="kakao" target="_blank" rel="noopener">카카오톡 상담 열기</a></p>
+  <form method="dialog"><button class="btn">닫기</button></form>
+</dialog>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module" src="app.js"></script>
+</body>
+</html>
